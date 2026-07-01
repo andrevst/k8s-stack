@@ -4,6 +4,11 @@
 # Karpenter controller and its NodePools/EC2NodeClasses are deployed via
 # ArgoCD, not here (ADR-5, ADR-8). This module only creates the AWS-side
 # plumbing the controller needs.
+#
+# This is the self-managed Karpenter path (ADR-11). EKS Auto Mode would let AWS
+# own this plumbing and the node IAM, removing most of this file and the
+# bootstrap node group, in exchange for a ~12% per-instance fee; revisit at
+# steady state per ADR-11.
 
 locals {
   karpenter_key       = "primary"

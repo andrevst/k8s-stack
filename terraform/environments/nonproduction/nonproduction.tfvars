@@ -2,7 +2,7 @@ region             = "us-east-1"
 account_id         = "000000000000" # REPLACE with the observability account id
 environment        = "nonproduction"
 cluster_name       = "obs-nonprod"
-kubernetes_version = "1.30"
+kubernetes_version = "1.35"
 
 # Existing private VPC for the observability cluster. REPLACE with real ids.
 # This is a private cluster: no public subnets are required for the cluster

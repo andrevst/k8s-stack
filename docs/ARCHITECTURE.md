@@ -346,7 +346,9 @@ Each ADR states the context, the options with a comparison table, the recommenda
 | ADR-5 | Node autoscaling | Karpenter; consider EKS Auto Mode for managed Karpenter |
 | ADR-6 | Cluster access | EKS Access Entries (API mode) + IAM Identity Center; aws-auth only for legacy interop |
 | ADR-7 | Collector | OpenTelemetry Collector (gateway in-cluster, agents at edge); ADOT at AWS sources; Alloy acceptable for Grafana-native edges |
-| ADR-8 | IaC | terraform-aws-eks module + S3/DynamoDB remote state; add Terragrunt when multi-env pain is real |
+| ADR-8 | IaC | Hand-rolled native EKS resources (community `terraform-aws-eks` module as alternative) + S3 remote state with native locking (no DynamoDB); add Terragrunt when multi-env pain is real |
+| ADR-10 | In-cluster AWS auth | EKS Pod Identity as the default for new workloads; IRSA retained where charts/tools require it |
+| ADR-11 | Karpenter operating model | Self-managed Karpenter for the POC; EKS Auto Mode as the managed alternative to evaluate |
 | ADR-9 | Private access | PrivateLink for cross-account ingest; Tailscale or AWS Client VPN for operator access |
 
 ---
@@ -507,13 +509,13 @@ Context: the cluster and AWS resources are Terraform-managed; in-cluster workloa
 
 | Choice | Recommendation | Rationale |
 |--------|----------------|-----------|
-| Cluster module | `terraform-aws-modules/eks` | Encapsulates control plane, IAM, node/Karpenter wiring; well maintained |
-| State | S3 backend + DynamoDB lock, one key per environment | Removes local-state race and lockout problems |
+| Cluster module | Hand-rolled native resources in this draft; `terraform-aws-modules/eks` is the alternative | The draft (`terraform/modules/eks`) builds the control plane, IAM/OIDC, core add-ons, bootstrap node group, and Karpenter plumbing from native `aws_*` resources for full control and to carry the prior platform's exact patterns. The community module is well maintained and removes boilerplate; adopt it if the maintenance cost of the hand-rolled module outgrows the control it buys. |
+| State | S3 backend with native S3 locking (`use_lockfile`, Terraform >= 1.11), one key per environment | Removes local-state race and lockout problems; no DynamoDB lock table to provision |
 | Layering | Terraform for AWS (VPC, EKS, S3, IAM, Route53, ALB controller IRSA); ArgoCD/Helm for in-cluster | Clean seam: AWS in Terraform, workloads in Git |
 | Terragrunt | Add only when multi-environment duplication becomes painful | Start plain; introduce DRY orchestration when the pain is real |
 | No CF/SAM wrappers | Use native Terraform resources, not `aws_cloudformation_stack` | Avoids opaque nested-stack drift seen previously |
 
-Recommendation: start with plain Terraform using the `terraform-aws-eks` module and an S3/DynamoDB remote backend, one state key per environment. Keep the boundary strict: Terraform provisions the cluster and AWS-side resources (including IRSA roles for LGTM and add-ons), and ArgoCD/Helm own everything running inside the cluster. Adopt Terragrunt when the number of environments makes copy-pasted backend/provider blocks a maintenance cost, not before.
+Recommendation: start with plain Terraform and an S3 remote backend with native state locking (`use_lockfile`, Terraform >= 1.11 — no DynamoDB lock table), one state key per environment. The draft hand-rolls the EKS cluster and AWS-side resources as native `aws_*` resources (see `terraform/modules/eks`) to keep full control over the control plane, IAM, add-ons, and Karpenter wiring and to carry over the prior platform's proven patterns; `terraform-aws-modules/eks` is a valid alternative to cut boilerplate once the hand-rolled module's maintenance cost outweighs the control. Keep the boundary strict: Terraform provisions the cluster and AWS-side resources (including IRSA roles for LGTM and add-ons), and ArgoCD/Helm own everything running inside the cluster. Adopt Terragrunt when the number of environments makes copy-pasted backend/provider blocks a maintenance cost, not before.
 
 Consequences: bootstrap order matters: Terraform creates the cluster and ArgoCD; ArgoCD then reconciles the rest. Document the bootstrap so the platform is reproducible from zero. Avoid having Terraform and ArgoCD both manage the same Kubernetes object.
 
@@ -551,6 +553,48 @@ Recommendation: serve Grafana and Headlamp behind an internal ALB gated by SSO (
 Consequences: the API server stays private (or restricted public with allow-lists). Document both the PrivateLink consumer setup for source accounts and the operator VPN onboarding.
 
 Sources: [AWS Open Source Blog: cross-account metrics with ADOT](https://aws.amazon.com/blogs/opensource/using-aws-distro-for-opentelemetry-collector-for-cross-account-metrics-collection-on-amazon-ecs/), [DNX: AWS OpenTelemetry centralised observability multi-account](https://dnx.solutions/aws-opentelemetry-for-centralised-observability-in-a-multi-account-architecure/), [Tailscale: managing access to Kubernetes](https://tailscale.com/learn/managing-access-to-kubernetes-with-tailscale), [Pomerium: Tailscale alternatives](https://www.pomerium.com/blog/tailscale-alternatives).
+
+---
+
+### ADR-10 In-cluster AWS authentication (Pod Identity vs IRSA)
+
+Context: every in-cluster component that talks to AWS needs credentials — the LGTM backends to their S3 buckets, the EBS CSI driver, the Karpenter controller, ExternalDNS/cert-manager to Route53, the AWS Load Balancer Controller. The platform mandates no static keys ([§8.2](#82-security)). AWS offers two keyless mechanisms: IAM Roles for Service Accounts (IRSA, 2019) and EKS Pod Identity (GA Nov 2023). The current draft (`terraform/modules/eks/iam.tf`, `terraform/modules/observability-storage/irsa.tf`) uses IRSA.
+
+| Criterion | IRSA | EKS Pod Identity |
+|-----------|------|-------------------|
+| Trust mechanism | OIDC provider per cluster; the cluster's issuer URL is baked into every role's trust policy | `aws_eks_pod_identity_association` maps role ↔ namespace/serviceaccount; no OIDC trust in the role |
+| Cluster prerequisite | One IAM OIDC provider per cluster | Pod Identity Agent EKS add-on (a DaemonSet) |
+| Cross-cluster reuse | A role is tied to one cluster's OIDC URL; N clusters = N trust statements | One role, reused via an association per cluster; add a cluster with one association, no IAM edit |
+| Setup per workload | Author a trust policy with `sub`/`aud` string conditions | One association resource; no trust-policy string-building |
+| Fargate | Supported | Not supported on Fargate (use IRSA there) |
+| Maturity / ecosystem | Battle-tested; every Helm chart supports the SA annotation | Newer; broad but not universal chart support; AWS-recommended default for new clusters in 2026 |
+
+Recommendation: adopt EKS Pod Identity as the default for new in-cluster workloads, and keep IRSA where it is still required. Pod Identity removes the per-cluster OIDC trust-policy juggling that makes the production clone of this platform tedious (every role re-encoding the issuer URL), and it is AWS's recommended path for new clusters. Enable the EKS Pod Identity Agent add-on, then create a Pod Identity association per component (Mimir/Loki/Tempo → their buckets, EBS CSI, Karpenter, LB controller, ExternalDNS, cert-manager). Retain IRSA for: any Fargate-scheduled pod (Pod Identity is EC2-only), and any chart/controller version that does not yet support Pod Identity. There is no IRSA deprecation, so a mixed model is fully supported and low-risk.
+
+Consequences: the `eks` and `observability-storage` modules gain `aws_eks_pod_identity_association` resources and the Pod Identity Agent add-on; the OIDC provider and IRSA roles stay for the exceptions above. Document per component which mechanism it uses so the production clone is reproducible. The S3 access policies (least-privilege, one component per bucket) are unchanged — only the trust mechanism differs.
+
+Sources: [AWS Containers Blog: EKS Pod Identity](https://aws.amazon.com/blogs/containers/amazon-eks-pod-identity-a-new-way-for-applications-on-eks-to-obtain-iam-credentials/), [AWS EKS docs: Pod Identities](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html), [AWS EKS docs: IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html), [AWS Builder Center: IRSA vs Pod Identity](https://builder.aws.com/content/3B76CLg0IEmLTN9gdnThnVmykm5/irsa-vs-pod-identity-rethinking-workload-identity-in-amazon-eks).
+
+---
+
+### ADR-11 Karpenter operating model (self-managed vs EKS Auto Mode)
+
+Context: ADR-5 chose Karpenter for node autoscaling. There are two ways to run it. Self-managed: the team installs the Karpenter controller (via ArgoCD here) and provisions its IAM role, interruption SQS queue, EventBridge rules, and node instance profile — which is exactly what `terraform/modules/eks/karpenter.tf` does today. EKS Auto Mode (GA Dec 2024): AWS runs a managed Karpenter, manages node IAM and the data plane on Bottlerocket, and bills a per-instance management fee (~12% on top of EC2 On-Demand).
+
+| Criterion | Self-managed Karpenter | EKS Auto Mode |
+|-----------|------------------------|----------------|
+| Who operates the controller | You (upgrades, IAM, SQS/EventBridge plumbing) | AWS |
+| Terraform surface | Controller IRSA/Pod Identity, interruption queue, EventBridge rules, node instance profile, bootstrap node group | Mostly removed; AWS owns node IAM and the data plane |
+| Node OS / access | Any AMI; SSH/SSM available | Bottlerocket only; no node SSH/SSM access |
+| Version control | Pin and choose Karpenter versions and NodePool config | AWS-managed version and defaults |
+| Cost | EC2 only | EC2 + ~12% management fee |
+| Best for | Full control, custom AMIs, large fleets, specific Karpenter versions | Teams wanting autoscaling to "just work" with minimal ops |
+
+Recommendation: keep self-managed Karpenter for the POC and initial production, because it gives full control over NodePools (the system/stateful/elastic split in [§7.2](#72-node-pools-karpenter), `do-not-disrupt` on stateful pods) and avoids the per-instance fee on a cluster that will run sizeable stateful fleets. The plumbing already exists in `karpenter.tf` and is a known pattern from the prior platform. Re-evaluate EKS Auto Mode once the platform is steady-state: if controller upgrades and the interruption plumbing become recurring toil and the workloads tolerate Bottlerocket-only nodes with no SSH/SSM, Auto Mode trades the ~12% fee for AWS owning that operational surface. Adopting Auto Mode would let us delete most of `karpenter.tf` and the bootstrap node group.
+
+Consequences: the draft commits to the self-managed path (interruption SQS + EventBridge + controller role + node instance profile, controller and NodePools via ArgoCD). Keep the controller IAM scoped to Karpenter's published v1 policy and stateful pools On-Demand with PodDisruptionBudgets. If Auto Mode is later adopted, plan a migration that drains self-managed NodePools and removes the AWS-side plumbing in one change.
+
+Sources: [AWS News Blog: EKS Auto Mode](https://aws.amazon.com/blogs/aws/streamline-kubernetes-cluster-management-with-new-amazon-eks-auto-mode/), [AWS EKS best practices: Auto Mode](https://docs.aws.amazon.com/eks/latest/best-practices/automode.html), [AWS re:Post: EKS Auto Mode vs Karpenter](https://repost.aws/articles/ARpmjGWmwWQuiGg3_NOnfLDg/eks-automode-vs-karpenter), [Karpenter docs](https://karpenter.sh/).
 
 ## 10. Quality Requirements
 

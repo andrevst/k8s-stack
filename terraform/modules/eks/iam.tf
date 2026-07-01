@@ -1,7 +1,11 @@
 # ---------------------------------------------------------------------------
 # Cluster and node IAM roles + OIDC provider for IRSA.
-# IRSA is the access model for all in-cluster AWS access (ARCHITECTURE 8.2).
-# EKS Pod Identity is the newer alternative; revisit per ADR-7 note.
+# IRSA is the current access model for in-cluster AWS access (ARCHITECTURE 8.2).
+# ADR-10 sets EKS Pod Identity as the target default for new workloads, with
+# IRSA retained for Fargate and charts that lack Pod Identity support. The OIDC
+# provider below stays regardless (it backs the IRSA path); migrating a
+# component to Pod Identity means adding an aws_eks_pod_identity_association and
+# the Pod Identity Agent add-on rather than an OIDC trust policy.
 # ---------------------------------------------------------------------------
 
 data "tls_certificate" "oidc" {

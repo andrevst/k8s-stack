@@ -21,7 +21,7 @@ variable "environment" {
 variable "kubernetes_version" {
   description = "EKS control plane version"
   type        = string
-  default     = "1.30"
+  default     = "1.35"
 }
 
 variable "vpc_id" {

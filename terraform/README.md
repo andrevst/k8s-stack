@@ -20,7 +20,7 @@ This mirrors the prior platform's convention: thin per-environment directories (
 
 | Pattern | Carried over | Changed for this platform |
 |---------|--------------|----------------------------|
-| Remote state | S3 backend + DynamoDB lock, one key per env | `encrypt = true` (the prior backend had it off) |
+| Remote state | S3 backend, one key per env | `encrypt = true` (the prior backend had it off) and native S3 locking (`use_lockfile`, Terraform >= 1.11) instead of a DynamoDB lock table |
 | Module structure | env dirs calling shared modules | same |
 | Karpenter | interruption SQS + EventBridge + controller IRSA + node instance profile | added rebalance and health event rules; controller/NodePools deployed via ArgoCD, not Helm-in-Terraform |
 | Node groups | managed node group with `ignore_changes` on scaling | reduced to a small On-Demand bootstrap pool; Karpenter owns the rest (single-purpose cluster, SCENARIO-NOTES 3) |
@@ -30,7 +30,7 @@ This mirrors the prior platform's convention: thin per-environment directories (
 
 ## Bootstrap order
 
-1. Create the state bucket and lock table once, out of band.
+1. Create the state bucket once, out of band (native S3 locking needs no lock table).
 2. `terraform apply` in `environments/nonproduction` creates the cluster, OIDC/IRSA, S3 buckets, Karpenter plumbing, and Access Entries.
 3. Install ArgoCD (the single Helm bootstrap), then let it reconcile Karpenter NodePools, the LGTM stack, and add-ons from Git (ARCHITECTURE ADR-8).
 4. Wire the Terraform outputs (`karpenter_controller_role_arn`, `component_irsa_role_arns`, `telemetry_bucket_names`) into the ArgoCD-managed Helm values.
