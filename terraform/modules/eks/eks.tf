@@ -44,10 +44,6 @@ resource "aws_eks_cluster" "main" {
   tags = local.base_tags
 }
 
-data "aws_eks_cluster_auth" "main" {
-  name = aws_eks_cluster.main.name
-}
-
 # ---------------------------------------------------------------------------
 # Core add-ons managed by EKS (kept off the GitOps path on purpose: these must
 # exist before ArgoCD and the CNI before any pod schedules).

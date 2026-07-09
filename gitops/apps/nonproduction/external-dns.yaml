@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: external-dns
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  destination:
+    name: obs-nonprod # explicit destination (ADR-1); never the in-cluster URL
+    namespace: external-dns
+  source:
+    repoURL: https://kubernetes-sigs.github.io/external-dns
+    chart: external-dns
+    targetRevision: "1.19.0" # verify against the chart repo at bootstrap
+    helm:
+      releaseName: external-dns
+      valuesObject:
+        provider:
+          name: aws
+        txtOwnerId: obs-nonprod
+        domainFilters:
+          - nonprod.obs.internal
+        policy: sync
+        serviceAccount:
+          name: external-dns
+          annotations:
+            # terraform output: external_dns_role_arn
+            eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-external-dns-route53
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

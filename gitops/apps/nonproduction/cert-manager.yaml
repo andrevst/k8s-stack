@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  destination:
+    name: obs-nonprod # explicit destination (ADR-1); never the in-cluster URL
+    namespace: cert-manager
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: "v1.18.2" # verify against the chart repo at bootstrap
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        crds:
+          enabled: true
+        serviceAccount:
+          name: cert-manager
+          annotations:
+            # terraform output: cert_manager_role_arn (Route53 DNS-01, ADR-4)
+            eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-cert-manager-route53
+        # DNS-01 against the private zone needs the public resolvers skipped.
+        dns01RecursiveNameserversOnly: true
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

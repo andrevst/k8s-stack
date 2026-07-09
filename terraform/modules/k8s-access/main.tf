@@ -11,9 +11,9 @@
 # ClusterRoles if finer control is needed later.
 
 locals {
-  admin   = { for arn in var.access.platform_admin : arn => arn }
-  enginer = { for arn in var.access.engineer : arn => arn }
-  viewer  = { for arn in var.access.viewer : arn => arn }
+  admin    = { for arn in var.access.platform_admin : arn => arn }
+  engineer = { for arn in var.access.engineer : arn => arn }
+  viewer   = { for arn in var.access.viewer : arn => arn }
 }
 
 # ---- platform_admin --------------------------------------------------------
@@ -37,14 +37,14 @@ resource "aws_eks_access_policy_association" "admin" {
 
 # ---- engineer --------------------------------------------------------------
 resource "aws_eks_access_entry" "engineer" {
-  for_each      = local.enginer
+  for_each      = local.engineer
   cluster_name  = var.cluster_name
   principal_arn = each.value
   type          = "STANDARD"
 }
 
 resource "aws_eks_access_policy_association" "engineer" {
-  for_each      = local.enginer
+  for_each      = local.engineer
   cluster_name  = var.cluster_name
   principal_arn = each.value
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"

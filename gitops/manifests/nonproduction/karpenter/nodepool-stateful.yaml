@@ -1,0 +1,44 @@
+# Stateful pool (ARCHITECTURE 7.2): ingesters, compactors, Grafana. On-Demand
+# only - a Spot reclaim of an ingester risks unflushed data (QS-7). Workloads
+# opt in with the pool label and tolerate the taint; they should also carry
+# karpenter.sh/do-not-disrupt and a PodDisruptionBudget.
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: stateful
+spec:
+  template:
+    metadata:
+      labels:
+        observability.platform/pool: stateful
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+      taints:
+        - key: observability.platform/stateful
+          effect: NoSchedule
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["on-demand"]
+        - key: kubernetes.io/arch
+          operator: In
+          values: ["amd64"]
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["m", "r"]
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["5"]
+  disruption:
+    # Consolidate only empty nodes so voluntary disruption never moves an
+    # ingester; version/AMI rollouts happen through explicit drift.
+    consolidationPolicy: WhenEmpty
+    consolidateAfter: 5m
+    budgets:
+      - nodes: "1"
+  limits:
+    cpu: "128"
+    memory: 512Gi

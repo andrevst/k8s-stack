@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: loki
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  destination:
+    name: obs-nonprod # explicit destination (ADR-1); never the in-cluster URL
+    namespace: loki
+  sources:
+    - repoURL: https://github.com/andrevst/k8s-stack.git
+      targetRevision: HEAD
+      ref: values
+    - repoURL: https://grafana.github.io/helm-charts
+      chart: loki
+      targetRevision: "6.36.0" # verify against the chart repo at bootstrap
+      helm:
+        releaseName: loki
+        valueFiles:
+          - $values/gitops/values/nonproduction/loki.yaml
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,62 @@
+# Atlantis repo config (ARCHITECTURE ADR-12): terraform plans and applies run
+# through pull requests, not from laptops. One project per environment, matching
+# the one-state-key-per-environment layout. A PR touching a shared module
+# autoplans both environments, so the reviewer sees the production blast radius
+# of a module change before merging.
+#
+# Server-side requirement: the Atlantis server's repos.yaml must allow these
+# overrides for this repo:
+#   allowed_overrides: [workflow, apply_requirements]
+#   allow_custom_workflows: true
+# The server runs outside the clusters it provisions (see ADR-12 on the
+# chicken-and-egg) with an IAM role that can assume the per-environment
+# terraform roles. Terraform >= 1.11 on the server image (use_lockfile).
+
+version: 3
+automerge: false
+parallel_plan: true
+parallel_apply: false
+
+projects:
+  - name: nonproduction
+    dir: terraform/environments/nonproduction
+    workflow: nonproduction
+    autoplan:
+      enabled: true
+      when_modified:
+        - "*.tf"
+        - "*.tfvars"
+        - "../../modules/**/*.tf"
+    apply_requirements: [approved, mergeable, undiverged]
+
+  - name: production
+    dir: terraform/environments/production
+    workflow: production
+    autoplan:
+      enabled: true
+      when_modified:
+        - "*.tf"
+        - "*.tfvars"
+        - "../../modules/**/*.tf"
+    apply_requirements: [approved, mergeable, undiverged]
+
+workflows:
+  nonproduction:
+    plan:
+      steps:
+        - init
+        - plan:
+            extra_args: ["-var-file", "nonproduction.tfvars"]
+    apply:
+      steps:
+        - apply
+
+  production:
+    plan:
+      steps:
+        - init
+        - plan:
+            extra_args: ["-var-file", "production.tfvars"]
+    apply:
+      steps:
+        - apply

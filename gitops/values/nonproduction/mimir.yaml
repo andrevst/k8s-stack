@@ -1,0 +1,51 @@
+# Mimir (mimir-distributed). Nonprod runs the small footprint; production
+# scales replicas per the sizing captured in the POC (ARCHITECTURE 10).
+serviceAccount:
+  name: mimir
+  annotations:
+    # terraform output: component_irsa_role_arns.mimir
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-mimir-s3
+
+mimir:
+  structuredConfig:
+    multitenancy_enabled: true # X-Scope-OrgID required (FR-6)
+    blocks_storage:
+      backend: s3
+      s3:
+        # terraform output: telemetry_bucket_names.mimir_blocks
+        bucket_name: obs-nonprod-mimir-blocks-nonproduction
+        endpoint: s3.us-east-1.amazonaws.com
+    ruler_storage:
+      backend: s3
+      s3:
+        # terraform output: telemetry_bucket_names.mimir_ruler
+        bucket_name: obs-nonprod-mimir-ruler-nonproduction
+        endpoint: s3.us-east-1.amazonaws.com
+    limits:
+      # Platform defaults; per-tenant overrides land in runtime config via PR
+      # (SCENARIO-NOTES 2, FINOPS 5).
+      max_global_series_per_user: 1000000
+      ingestion_rate: 100000
+
+# Stateful components pin to the On-Demand pool (ARCHITECTURE 7.2).
+ingester:
+  replicas: 3
+  zoneAwareReplication:
+    enabled: true
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: &stateful-toleration
+    - key: observability.platform/stateful
+      effect: NoSchedule
+compactor:
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: *stateful-toleration
+querier:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic
+distributor:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic

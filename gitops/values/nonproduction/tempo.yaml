@@ -1,0 +1,45 @@
+# Tempo (tempo-distributed). Metrics-generator feeds span metrics and service
+# graphs into Mimir so RED metrics exist even for trace-only services (6.3).
+serviceAccount:
+  name: tempo
+  annotations:
+    # terraform output: component_irsa_role_arns.tempo
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-tempo-s3
+
+multitenancyEnabled: true # X-Scope-OrgID required (FR-6)
+
+storage:
+  trace:
+    backend: s3
+    s3:
+      # terraform output: telemetry_bucket_names.tempo_traces
+      bucket: obs-nonprod-tempo-traces-nonproduction
+      region: us-east-1
+      endpoint: s3.us-east-1.amazonaws.com
+
+metricsGenerator:
+  enabled: true
+  config:
+    storage:
+      remote_write:
+        - url: http://mimir-distributor.mimir.svc:8080/api/v1/push
+
+ingester:
+  replicas: 3
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: &stateful-toleration
+    - key: observability.platform/stateful
+      effect: NoSchedule
+compactor:
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: *stateful-toleration
+querier:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic
+distributor:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic

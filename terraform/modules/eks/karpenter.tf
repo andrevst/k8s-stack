@@ -15,6 +15,16 @@ locals {
   karpenter_singleton = var.enable_karpenter ? { (local.karpenter_key) = true } : {}
 }
 
+# The EC2NodeClass discovers the cluster security group by this tag (the
+# network module tags the private subnets the same way). EKS creates the SG,
+# so the tag has to be added after the fact.
+resource "aws_ec2_tag" "cluster_sg_karpenter_discovery" {
+  for_each    = local.karpenter_singleton
+  resource_id = aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
+  key         = "karpenter.sh/discovery"
+  value       = local.cluster_full_name
+}
+
 resource "aws_sqs_queue" "karpenter_interruption" {
   for_each                  = local.karpenter_singleton
   name                      = "${var.cluster_name}-karpenter-interruption"

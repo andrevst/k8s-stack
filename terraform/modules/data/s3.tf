@@ -1,4 +1,6 @@
-# One bucket per signal plus a ruler/config bucket (ARCHITECTURE 7.3). Each is
+# Data layer: everything stateful on the AWS side. One S3 bucket per signal
+# plus a ruler/config bucket (ARCHITECTURE 7.3), the per-component IRSA roles
+# (irsa.tf), and the external Grafana database (grafana-db.tf). Each bucket is
 # private, versioned, encrypted, and lifecycle-managed per the retention tier.
 # Loki is the request-heavy tenant of S3; the FinOps layer pairs this with a
 # caching tier in-cluster to cut GET volume (FINOPS 6).

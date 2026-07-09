@@ -1,0 +1,19 @@
+# Karpenter controller values. AWS-side plumbing (role, queue, instance
+# profile) comes from the eks terraform module outputs.
+serviceAccount:
+  name: karpenter
+  annotations:
+    # terraform output: karpenter_controller_role_arn
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-karpenter-controller
+
+settings:
+  clusterName: obs-nonprod-cluster
+  # terraform output: karpenter_interruption_queue
+  interruptionQueue: obs-nonprod-karpenter-interruption
+
+# The controller must run on the bootstrap managed node group, not on nodes it
+# provisions itself.
+nodeSelector:
+  observability.platform/pool: bootstrap
+
+replicas: 2

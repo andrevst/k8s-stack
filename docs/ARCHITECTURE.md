@@ -350,6 +350,7 @@ Each ADR states the context, the options with a comparison table, the recommenda
 | ADR-10 | In-cluster AWS auth | EKS Pod Identity as the default for new workloads; IRSA retained where charts/tools require it |
 | ADR-11 | Karpenter operating model | Self-managed Karpenter for the POC; EKS Auto Mode as the managed alternative to evaluate |
 | ADR-9 | Private access | PrivateLink for cross-account ingest; Tailscale or AWS Client VPN for operator access |
+| ADR-12 | Terraform delivery | Atlantis: PR-driven plan/apply, one project per environment, server outside the managed clusters |
 
 ---
 
@@ -595,6 +596,29 @@ Recommendation: keep self-managed Karpenter for the POC and initial production, 
 Consequences: the draft commits to the self-managed path (interruption SQS + EventBridge + controller role + node instance profile, controller and NodePools via ArgoCD). Keep the controller IAM scoped to Karpenter's published v1 policy and stateful pools On-Demand with PodDisruptionBudgets. If Auto Mode is later adopted, plan a migration that drains self-managed NodePools and removes the AWS-side plumbing in one change.
 
 Sources: [AWS News Blog: EKS Auto Mode](https://aws.amazon.com/blogs/aws/streamline-kubernetes-cluster-management-with-new-amazon-eks-auto-mode/), [AWS EKS best practices: Auto Mode](https://docs.aws.amazon.com/eks/latest/best-practices/automode.html), [AWS re:Post: EKS Auto Mode vs Karpenter](https://repost.aws/articles/ARpmjGWmwWQuiGg3_NOnfLDg/eks-automode-vs-karpenter), [Karpenter docs](https://karpenter.sh/).
+
+---
+
+### ADR-12 Terraform delivery (Atlantis)
+
+Context: ADR-8 fixed the IaC layering (Terraform for AWS, GitOps for in-cluster) and the state backend. What is still open is *how* Terraform runs. "No click-ops for platform state" (PRD §9) has to include terraform itself: applies from engineer laptops mean unreviewed plans, racing writers on the same state, and credentials spread across workstations. The in-cluster workloads already get this discipline from ArgoCD; the AWS side needs its equivalent.
+
+| Criterion | Atlantis | Plain CI (GitHub Actions) | HCP Terraform (TFC) | Spacelift / env0 |
+|-----------|----------|---------------------------|----------------------|-------------------|
+| Model | Self-hosted PR automation: plan on PR, apply on `atlantis apply` comment | Pipeline runs plan/apply on events you script | SaaS runners, policy, state hosting | SaaS orchestration, policies, drift detection |
+| Review fit | Plan output posted on the PR; apply gated on approval + mergeable | Plan buried in job logs; apply gating hand-rolled | Good UI, plan on PR | Good UI, plan on PR |
+| Locking | Locks a project per PR, on top of the S3 state lock | None beyond the backend lock; concurrent PRs race | Managed | Managed |
+| Credentials | One server, one IAM role (assume per-env roles); nothing on laptops | Per-pipeline OIDC role (also fine) | State and runs leave the account | Runs leave the account |
+| Cost / weight | One small container to operate; free | Free; more YAML to maintain over time | Per-user pricing grows with the team | Paid |
+| Fit here | Purpose-built for this repo shape (few envs, S3 backend, PR flow) | Acceptable fallback | Conflicts with keeping state/creds in-account | More than this platform needs |
+
+Recommendation: Atlantis. It mirrors the ArgoCD model on the AWS side — Git is the interface, the diff (plan) is reviewed where the code is reviewed, and apply is an explicit, gated action (`atlantis apply` after approval). The repo-level `atlantis.yaml` defines one project per environment with `-var-file` wired in, autoplans both environments when a shared module changes, and requires approved + mergeable + undiverged before any apply. Credentials collapse to one server-side role that assumes per-environment roles; engineers stop needing local apply rights at all (plan-only rights remain useful for development).
+
+Where it runs — the chicken-and-egg: Atlantis must not run on a cluster it provisions, or a bad apply can take down the thing that fixes it. Run the server outside the blast radius: a small ECS Fargate service (or single EC2 instance) in a management/tooling account, reachable only from the Git provider's webhooks and the corporate network. The very first apply per environment (state bucket + this stack) is manual from an admin session; everything after goes through PRs.
+
+Consequences: the webhook endpoint must be locked down (webhook secret, allow-list) because Atlantis executes code on PR events; pin the Terraform version in the server image to match `required_version` (>= 1.11); Atlantis locks a project while a PR is open, which serializes changes per environment — that is a feature, not a bug, for production. Drift outside PRs stays invisible (no continuous plan), so schedule a periodic plan or rely on the monthly review until drift detection is worth adding.
+
+Sources: [Atlantis docs](https://www.runatlantis.io/docs/), [Atlantis repo-level config](https://www.runatlantis.io/docs/repo-level-atlantis-yaml.html), [Atlantis security](https://www.runatlantis.io/docs/security.html).
 
 ## 10. Quality Requirements
 

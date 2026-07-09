@@ -176,3 +176,4 @@ These are resolved with recommendations in the architecture decision records. Th
 | Collector: OpenTelemetry Collector vs Grafana Alloy vs ADOT | ARCHITECTURE ADR-7 |
 | IaC structure: terraform-aws-eks module, remote state, Terragrunt | ARCHITECTURE ADR-8 |
 | Private access: PrivateLink vs peering/TGW; Tailscale vs Client VPN | ARCHITECTURE ADR-9 |
+| Terraform delivery: Atlantis vs CI pipelines vs TFC | ARCHITECTURE ADR-12 |

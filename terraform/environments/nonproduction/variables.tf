@@ -22,12 +22,16 @@ variable "kubernetes_version" {
   default = "1.35"
 }
 
-variable "vpc_id" {
-  type = string
+variable "vpc_cidr" {
+  description = "CIDR for the observability VPC. Must not overlap monitored-account VPCs if peering/TGW is ever used (PrivateLink does not care)."
+  type        = string
+  default     = "10.64.0.0/16"
 }
 
-variable "private_subnet_ids" {
-  type = list(string)
+variable "dns_zone_name" {
+  description = "Private hosted zone for platform endpoints"
+  type        = string
+  default     = "nonprod.obs.internal"
 }
 
 variable "access_platform_admin" {

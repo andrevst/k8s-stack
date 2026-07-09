@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: headlamp
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  destination:
+    name: obs-nonprod # explicit destination (ADR-1); never the in-cluster URL
+    namespace: headlamp
+  source:
+    repoURL: https://kubernetes-sigs.github.io/headlamp
+    chart: headlamp
+    targetRevision: "0.36.0" # verify against the chart repo at bootstrap
+    helm:
+      releaseName: headlamp
+      valuesObject:
+        # Served behind the internal ALB with SSO, same edge as Grafana (ADR-2).
+        replicaCount: 1
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

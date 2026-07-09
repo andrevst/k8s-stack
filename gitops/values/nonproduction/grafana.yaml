@@ -1,0 +1,76 @@
+# Grafana. State lives in the external Aurora Postgres (ARCHITECTURE 8.5) so
+# the pod is disposable and the admin path is SSO, not a rotated secret.
+replicas: 2
+
+nodeSelector:
+  observability.platform/pool: stateful
+tolerations:
+  - key: observability.platform/stateful
+    effect: NoSchedule
+
+# Credentials come from the RDS-managed secret, synced into the cluster by an
+# ExternalSecret (terraform output: grafana_db_secret_arn). The ExternalSecret
+# manifest ships with the grafana app once the ESO ClusterSecretStore exists.
+envFromSecret: grafana-db-credentials
+
+grafana.ini:
+  database:
+    type: postgres
+    # terraform output: grafana_db_endpoint
+    host: REPLACE-grafana-db-endpoint:5432
+    name: grafana
+    user: $__env{username}
+    password: $__env{password}
+  server:
+    root_url: https://grafana.nonprod.obs.internal
+  auth:
+    disable_login_form: true
+  # SSO via IAM Identity Center OIDC (FR-11). Client secret arrives via ESO
+  # from Secrets Manager (obs/grafana-oidc).
+  auth.generic_oauth:
+    enabled: true
+    name: SSO
+    auto_login: true
+
+# Internal ALB, ACM cert at the edge (ADR-3, ADR-4).
+ingress:
+  enabled: true
+  ingressClassName: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internal
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: REPLACE-acm-certificate-arn
+    external-dns.alpha.kubernetes.io/hostname: grafana.nonprod.obs.internal
+  hosts:
+    - grafana.nonprod.obs.internal
+
+# Datasources provisioned from Git, never click-ops (FR-12). Tenant-scoped
+# datasources are added per onboarded service (SCENARIO-NOTES 2).
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Mimir
+        type: prometheus
+        url: http://mimir-query-frontend.mimir.svc:8080/prometheus
+        jsonData:
+          httpHeaderName1: X-Scope-OrgID
+        secureJsonData:
+          httpHeaderValue1: platform
+      - name: Loki
+        type: loki
+        url: http://loki-query-frontend.loki.svc:3100
+        jsonData:
+          httpHeaderName1: X-Scope-OrgID
+        secureJsonData:
+          httpHeaderValue1: platform
+      - name: Tempo
+        type: tempo
+        url: http://tempo-query-frontend.tempo.svc:3200
+        jsonData:
+          httpHeaderName1: X-Scope-OrgID
+          tracesToLogsV2:
+            datasourceUid: Loki
+        secureJsonData:
+          httpHeaderValue1: platform

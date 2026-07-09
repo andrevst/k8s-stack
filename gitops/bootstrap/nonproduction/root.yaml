@@ -1,0 +1,25 @@
+# Root of the app-of-apps (ARCHITECTURE 8.4): points at apps/nonproduction and
+# reconciles one child Application per platform component. This is the only
+# Application ever applied by hand.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  source:
+    repoURL: https://github.com/andrevst/k8s-stack.git
+    targetRevision: HEAD
+    path: gitops/apps/nonproduction
+  destination:
+    name: obs-nonprod
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false

@@ -1,0 +1,66 @@
+# OTel Collector in gateway mode (ADR-7): receives OTLP from the edge
+# collectors over the private NLB, derives the tenant, and fans out to the
+# LGTM backends. Stateless - runs on the elastic (Spot) pool.
+mode: deployment
+replicaCount: 3
+
+image:
+  repository: otel/opentelemetry-collector-contrib
+
+# Private NLB via the AWS LB Controller; exposed cross-account through the
+# PrivateLink endpoint service (ADR-9, created once the NLB exists).
+service:
+  type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    external-dns.alpha.kubernetes.io/hostname: ingest.nonprod.obs.internal
+
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+  processors:
+    batch: {}
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: 80
+    # Tenant = monitored service (SCENARIO-NOTES 2): the gateway owns the
+    # mapping from resource attributes to X-Scope-OrgID, so a misconfigured
+    # source cannot pick its own tenant. Extend the mapping per onboarded
+    # service via PR.
+    attributes/tenant:
+      actions:
+        - key: X-Scope-OrgID
+          from_attribute: service.namespace
+          action: insert
+  exporters:
+    prometheusremotewrite/mimir:
+      endpoint: http://mimir-distributor.mimir.svc:8080/api/v1/push
+      headers:
+        X-Scope-OrgID: "${env:TENANT_FALLBACK}"
+    otlphttp/loki:
+      endpoint: http://loki-distributor.loki.svc:3100/otlp
+    otlp/tempo:
+      endpoint: tempo-distributor.tempo.svc:4317
+      tls:
+        insecure: true
+  service:
+    pipelines:
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, attributes/tenant, batch]
+        exporters: [prometheusremotewrite/mimir]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, attributes/tenant, batch]
+        exporters: [otlphttp/loki]
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, attributes/tenant, batch]
+        exporters: [otlp/tempo]

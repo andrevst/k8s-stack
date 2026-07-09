@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: observability-platform
+  destination:
+    name: obs-nonprod # explicit destination (ADR-1); never the in-cluster URL
+    namespace: kube-system
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: "1.14.0" # verify against the chart repo at bootstrap
+    helm:
+      releaseName: aws-load-balancer-controller
+      valuesObject:
+        clusterName: obs-nonprod-cluster
+        region: us-east-1
+        serviceAccount:
+          name: aws-load-balancer-controller
+          annotations:
+            # terraform output: lb_controller_role_arn
+            eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-lb-controller
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

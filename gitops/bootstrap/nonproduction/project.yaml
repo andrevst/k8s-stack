@@ -1,0 +1,27 @@
+# AppProject as a guardrail (ADR-1): platform apps can only deploy to the
+# obs-nonprod destination. A manifest applied through the wrong ArgoCD cannot
+# land in another cluster because no other destination is permitted.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: observability-platform
+  namespace: argocd
+spec:
+  description: LGTM observability platform - nonproduction
+  sourceRepos:
+    - https://github.com/andrevst/k8s-stack.git
+    - public.ecr.aws
+    - https://charts.jetstack.io
+    - https://aws.github.io/eks-charts
+    - https://kubernetes-sigs.github.io/external-dns
+    - https://charts.external-secrets.io
+    - https://kubernetes-sigs.github.io/metrics-server
+    - https://kubernetes-sigs.github.io/headlamp
+    - https://open-telemetry.github.io/opentelemetry-helm-charts
+    - https://grafana.github.io/helm-charts
+  destinations:
+    - name: obs-nonprod
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

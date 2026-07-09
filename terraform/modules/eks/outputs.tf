@@ -42,3 +42,8 @@ output "node_security_group_id" {
   description = "Cluster security group id (tag nodes with karpenter.sh/discovery to match)"
   value       = aws_eks_cluster.main.vpc_config[0].cluster_security_group_id
 }
+
+output "lb_controller_role_arn" {
+  description = "IRSA role for the AWS Load Balancer Controller (feed to its Helm values via ArgoCD)"
+  value       = aws_iam_role.lb_controller.arn
+}

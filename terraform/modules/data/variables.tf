@@ -70,6 +70,61 @@ variable "service_accounts" {
   }
 }
 
+# ---- Grafana external database (ARCHITECTURE 8.5) --------------------------
+variable "enable_grafana_db" {
+  description = "Provision the Aurora Serverless v2 Postgres cluster backing Grafana"
+  type        = bool
+  default     = true
+}
+
+variable "vpc_id" {
+  description = "VPC hosting the Grafana database (from the network module)"
+  type        = string
+  default     = null
+}
+
+variable "private_subnet_ids" {
+  description = "Private subnet ids for the Grafana DB subnet group (from the network module)"
+  type        = list(string)
+  default     = []
+}
+
+variable "cluster_security_group_id" {
+  description = "EKS cluster security group allowed to reach Postgres (from the eks module)"
+  type        = string
+  default     = null
+}
+
+variable "grafana_db_min_acu" {
+  description = "Aurora Serverless v2 minimum capacity (ACUs). Grafana metadata is small; keep the floor low."
+  type        = number
+  default     = 0.5
+}
+
+variable "grafana_db_max_acu" {
+  description = "Aurora Serverless v2 maximum capacity (ACUs)"
+  type        = number
+  default     = 4
+}
+
+variable "grafana_db_instance_count" {
+  description = "Number of Aurora instances. Use 2 in production for multi-AZ failover (NFR-2)."
+  type        = number
+  default     = 1
+}
+
+variable "grafana_db_backup_retention_days" {
+  description = "Automated backup retention for the Grafana database"
+  type        = number
+  default     = 7
+}
+
+variable "grafana_db_deletion_protection" {
+  description = "Protect the Grafana database from deletion. Keep true in production."
+  type        = bool
+  default     = false
+}
+
 variable "tags" {
   description = "Base tags"
   type        = map(string)

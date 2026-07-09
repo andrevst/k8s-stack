@@ -1,0 +1,58 @@
+# Loki in distributed mode, TSDB index on S3 (ARCHITECTURE 5).
+deploymentMode: Distributed
+
+serviceAccount:
+  name: loki
+  annotations:
+    # terraform output: component_irsa_role_arns.loki
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/obs-nonprod-loki-s3
+
+loki:
+  auth_enabled: true # X-Scope-OrgID required (FR-6)
+  schemaConfig:
+    configs:
+      - from: "2026-01-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  storage:
+    type: s3
+    bucketNames:
+      # terraform output: telemetry_bucket_names.loki_chunks
+      chunks: obs-nonprod-loki-chunks-nonproduction
+      ruler: obs-nonprod-loki-chunks-nonproduction
+    s3:
+      region: us-east-1
+  limits_config:
+    retention_period: 336h # 14d in nonprod, matches the bucket lifecycle
+
+# Read/write split across the node pools (ARCHITECTURE 7.2).
+ingester:
+  replicas: 3
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: &stateful-toleration
+    - key: observability.platform/stateful
+      effect: NoSchedule
+compactor:
+  nodeSelector:
+    observability.platform/pool: stateful
+  tolerations: *stateful-toleration
+querier:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic
+distributor:
+  replicas: 2
+  nodeSelector:
+    observability.platform/pool: elastic
+
+# Loki is the request-heavy S3 tenant; the results/chunk caches cut the GET
+# bill (FINOPS 6, rank-3 driver).
+chunksCache:
+  enabled: true
+resultsCache:
+  enabled: true

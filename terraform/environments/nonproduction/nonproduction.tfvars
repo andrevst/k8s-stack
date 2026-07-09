@@ -4,15 +4,12 @@ environment        = "nonproduction"
 cluster_name       = "obs-nonprod"
 kubernetes_version = "1.35"
 
-# Existing private VPC for the observability cluster. REPLACE with real ids.
-# This is a private cluster: no public subnets are required for the cluster
-# itself. Internet egress (image pulls) goes through a NAT gateway in the VPC.
-vpc_id = "vpc-REPLACE"
-private_subnet_ids = [
-  "subnet-REPLACE-az-a",
-  "subnet-REPLACE-az-b",
-  "subnet-REPLACE-az-c",
-]
+# The network module creates the VPC: private cluster subnets across 3 AZs,
+# small public subnets for NAT only, an S3 gateway endpoint, and the interface
+# endpoints a private cluster needs. Pick a CIDR that does not collide with
+# monitored-account VPCs.
+vpc_cidr      = "10.64.0.0/16"
+dns_zone_name = "nonprod.obs.internal"
 
 # Cluster access. Prefer IAM Identity Center permission-set role ARNs over IAM
 # users (ADR-6). Examples:
