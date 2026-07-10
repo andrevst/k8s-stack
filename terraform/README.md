@@ -56,7 +56,7 @@ Local plans remain useful during development:
 ```bash
 cd environments/nonproduction
 terraform init
-terraform plan -var-file=nonproduction.tfvars
+terraform plan # terraform.tfvars is auto-loaded
 ```
 
 Local `terraform apply` is reserved for the environment's first bootstrap and break-glass, nothing else.
