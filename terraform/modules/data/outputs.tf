@@ -10,7 +10,7 @@ output "component_role_arns" {
 
 output "grafana_db_endpoint" {
   description = "Writer endpoint of the Grafana Aurora cluster"
-  value       = var.enable_grafana_db ? aws_rds_cluster.grafana[0].endpoint : null
+  value       = aws_rds_cluster.grafana.endpoint
 }
 
 output "external_secrets_role_arn" {
@@ -20,5 +20,5 @@ output "external_secrets_role_arn" {
 
 output "grafana_db_secret_arn" {
   description = "Secrets Manager ARN of the RDS-managed master credential (sync into the cluster via External Secrets)"
-  value       = var.enable_grafana_db ? aws_rds_cluster.grafana[0].master_user_secret[0].secret_arn : null
+  value       = aws_rds_cluster.grafana.master_user_secret[0].secret_arn
 }

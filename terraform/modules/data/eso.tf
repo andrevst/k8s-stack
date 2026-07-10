@@ -32,10 +32,10 @@ data "aws_iam_policy_document" "eso_access" {
       "secretsmanager:DescribeSecret",
       "secretsmanager:ListSecretVersionIds",
     ]
-    resources = concat(
-      var.enable_grafana_db ? [aws_rds_cluster.grafana[0].master_user_secret[0].secret_arn] : [],
-      ["arn:aws:secretsmanager:*:*:secret:obs/*"],
-    )
+    resources = [
+      aws_rds_cluster.grafana.master_user_secret[0].secret_arn,
+      "arn:aws:secretsmanager:*:*:secret:obs/*",
+    ]
   }
 }
 
