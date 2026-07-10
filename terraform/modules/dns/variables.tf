@@ -3,11 +3,6 @@ variable "cluster_name" {
   type        = string
 }
 
-variable "environment" {
-  description = "Environment name (nonproduction, production)"
-  type        = string
-}
-
 variable "vpc_id" {
   description = "VPC to associate the private hosted zone with"
   type        = string
@@ -27,28 +22,4 @@ variable "oidc_provider_arn" {
 variable "oidc_provider_url" {
   description = "IAM OIDC provider URL without scheme from the eks module"
   type        = string
-}
-
-variable "namespaces" {
-  description = "Namespaces hosting the DNS-writing controllers"
-  type        = map(string)
-  default = {
-    external_dns = "external-dns"
-    cert_manager = "cert-manager"
-  }
-}
-
-variable "service_accounts" {
-  description = "Service account names for the DNS-writing controllers (Helm chart defaults)"
-  type        = map(string)
-  default = {
-    external_dns = "external-dns"
-    cert_manager = "cert-manager"
-  }
-}
-
-variable "tags" {
-  description = "Base tags"
-  type        = map(string)
-  default     = {}
 }

@@ -5,23 +5,12 @@
 # touch any other zone in the account.
 
 locals {
-  base_tags = merge(var.tags, {
-    Environment = var.environment
-    Project     = "observability-platform"
-    ManagedBy   = "terraform"
-  })
-
   # Both controllers need the same two permission shapes: change records in
-  # this zone, list zones to find it.
+  # this zone, list zones to find it. Namespace and service account follow the
+  # Helm chart defaults (see gitops/apps).
   dns_controllers = {
-    external_dns = {
-      namespace       = var.namespaces["external_dns"]
-      service_account = var.service_accounts["external_dns"]
-    }
-    cert_manager = {
-      namespace       = var.namespaces["cert_manager"]
-      service_account = var.service_accounts["cert_manager"]
-    }
+    external_dns = { namespace = "external-dns", service_account = "external-dns" }
+    cert_manager = { namespace = "cert-manager", service_account = "cert-manager" }
   }
 }
 
@@ -32,7 +21,7 @@ resource "aws_route53_zone" "internal" {
     vpc_id = var.vpc_id
   }
 
-  tags = merge(local.base_tags, { Name = var.zone_name })
+  tags = { Name = var.zone_name }
 }
 
 data "aws_iam_policy_document" "assume" {
@@ -74,7 +63,7 @@ resource "aws_iam_role" "dns_controller" {
   for_each           = local.dns_controllers
   name               = "${var.cluster_name}-${replace(each.key, "_", "-")}-route53"
   assume_role_policy = data.aws_iam_policy_document.assume[each.key].json
-  tags               = merge(local.base_tags, { Component = replace(each.key, "_", "-") })
+  tags               = { Component = replace(each.key, "_", "-") }
 }
 
 resource "aws_iam_role_policy" "dns_controller" {
