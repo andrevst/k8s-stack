@@ -22,7 +22,6 @@ provider "aws" {
 module "network" {
   source       = "../../modules/network"
   cluster_name = var.cluster_name
-  environment  = var.environment
   region       = var.region
   vpc_cidr     = var.vpc_cidr
 
@@ -65,7 +64,6 @@ module "data" {
 module "dns" {
   source            = "../../modules/dns"
   cluster_name      = var.cluster_name
-  environment       = var.environment
   vpc_id            = module.network.vpc_id
   zone_name         = var.dns_zone_name
   oidc_provider_arn = module.eks.oidc_provider_arn
