@@ -16,9 +16,6 @@ spec:
     targetRevision: "3.13.0" # verify against the chart repo at bootstrap
     helm:
       releaseName: metrics-server
-      valuesObject:
-        args:
-          - --kubelet-insecure-tls=false
   syncPolicy:
     automated:
       prune: true

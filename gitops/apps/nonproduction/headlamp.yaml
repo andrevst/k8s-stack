@@ -15,10 +15,9 @@ spec:
     chart: headlamp
     targetRevision: "0.36.0" # verify against the chart repo at bootstrap
     helm:
+      # Served behind the internal ALB with SSO, same edge as Grafana (ADR-2);
+      # chart defaults suffice.
       releaseName: headlamp
-      valuesObject:
-        # Served behind the internal ALB with SSO, same edge as Grafana (ADR-2).
-        replicaCount: 1
   syncPolicy:
     automated:
       prune: true
