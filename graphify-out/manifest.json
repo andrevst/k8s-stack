@@ -1,0 +1,367 @@
+{
+  "terraform/environments/nonproduction/.terraform.lock.hcl": {
+    "mtime": 1783523075.3625202,
+    "ast_hash": "d3c068b70779cc53df059deb2b357e59",
+    "semantic_hash": "d3c068b70779cc53df059deb2b357e59"
+  },
+  "terraform/environments/nonproduction/backend.tf": {
+    "mtime": 1782830297.0196896,
+    "ast_hash": "827067a42442238fb5a757de0d38404c",
+    "semantic_hash": "827067a42442238fb5a757de0d38404c"
+  },
+  "terraform/environments/nonproduction/main.tf": {
+    "mtime": 1783598462.24828,
+    "ast_hash": "c035b191c796b927deb01705087b3ce3",
+    "semantic_hash": "c035b191c796b927deb01705087b3ce3"
+  },
+  "terraform/environments/nonproduction/output.tf": {
+    "mtime": 1783522839.1594515,
+    "ast_hash": "b8945abc3ae09b03736816a6f29d0f3c",
+    "semantic_hash": "b8945abc3ae09b03736816a6f29d0f3c"
+  },
+  "terraform/environments/nonproduction/terraform.tfvars": {
+    "mtime": 1783598499.415307,
+    "ast_hash": "9f9bb1338c8020bd7451a4c1355e1cc4",
+    "semantic_hash": "9f9bb1338c8020bd7451a4c1355e1cc4"
+  },
+  "terraform/environments/nonproduction/variables.tf": {
+    "mtime": 1783522563.7856371,
+    "ast_hash": "52583bc15c12daab54ea3c67136e5b3f",
+    "semantic_hash": "52583bc15c12daab54ea3c67136e5b3f"
+  },
+  "terraform/environments/nonproduction/versions.tf": {
+    "mtime": 1783598502.8986926,
+    "ast_hash": "4118e91d5f50ba75a95a97cb3a322ce4",
+    "semantic_hash": "4118e91d5f50ba75a95a97cb3a322ce4"
+  },
+  "terraform/environments/production/.terraform.lock.hcl": {
+    "mtime": 1783523101.7250812,
+    "ast_hash": "d3c068b70779cc53df059deb2b357e59",
+    "semantic_hash": "d3c068b70779cc53df059deb2b357e59"
+  },
+  "terraform/environments/production/backend.tf": {
+    "mtime": 1783522586.6917264,
+    "ast_hash": "3c8750d4050bffc2f997c7e66461ee47",
+    "semantic_hash": "3c8750d4050bffc2f997c7e66461ee47"
+  },
+  "terraform/environments/production/main.tf": {
+    "mtime": 1783598466.2714665,
+    "ast_hash": "797a93815f57c21288c726f1ea2d3b54",
+    "semantic_hash": "797a93815f57c21288c726f1ea2d3b54"
+  },
+  "terraform/environments/production/output.tf": {
+    "mtime": 1783522843.9455137,
+    "ast_hash": "b8945abc3ae09b03736816a6f29d0f3c",
+    "semantic_hash": "b8945abc3ae09b03736816a6f29d0f3c"
+  },
+  "terraform/environments/production/terraform.tfvars": {
+    "mtime": 1783598501.3630812,
+    "ast_hash": "9cb9780a8d963ab96cb462963c5e6989",
+    "semantic_hash": "9cb9780a8d963ab96cb462963c5e6989"
+  },
+  "terraform/environments/production/variables.tf": {
+    "mtime": 1783522601.2344556,
+    "ast_hash": "3bafe7b779b726ffede97d9cb9a153ea",
+    "semantic_hash": "3bafe7b779b726ffede97d9cb9a153ea"
+  },
+  "terraform/environments/production/versions.tf": {
+    "mtime": 1783598516.0525672,
+    "ast_hash": "4118e91d5f50ba75a95a97cb3a322ce4",
+    "semantic_hash": "4118e91d5f50ba75a95a97cb3a322ce4"
+  },
+  "terraform/modules/data/.terraform.lock.hcl": {
+    "mtime": 1783598624.8143072,
+    "ast_hash": "c11f370f52c4bb0e77e0edf9102edd10",
+    "semantic_hash": "c11f370f52c4bb0e77e0edf9102edd10"
+  },
+  "terraform/modules/data/eso.tf": {
+    "mtime": 1783598355.8700018,
+    "ast_hash": "e3b42eba3223b07662c027ceb59c597c",
+    "semantic_hash": "e3b42eba3223b07662c027ceb59c597c"
+  },
+  "terraform/modules/data/grafana-db.tf": {
+    "mtime": 1783598355.3655987,
+    "ast_hash": "d46e57454f86b95b6a83f6a80ddea0cd",
+    "semantic_hash": "d46e57454f86b95b6a83f6a80ddea0cd"
+  },
+  "terraform/modules/data/irsa.tf": {
+    "mtime": 1782642756.4257877,
+    "ast_hash": "95320c48c90948e61d09d87e80f5c6a2",
+    "semantic_hash": "95320c48c90948e61d09d87e80f5c6a2"
+  },
+  "terraform/modules/data/outputs.tf": {
+    "mtime": 1783598358.7252395,
+    "ast_hash": "51e79354e11412f2235305ccf3c67185",
+    "semantic_hash": "51e79354e11412f2235305ccf3c67185"
+  },
+  "terraform/modules/data/s3.tf": {
+    "mtime": 1783522352.8393056,
+    "ast_hash": "b9722c63d3f79c50ea971a4bb8a0fcf6",
+    "semantic_hash": "b9722c63d3f79c50ea971a4bb8a0fcf6"
+  },
+  "terraform/modules/data/variables.tf": {
+    "mtime": 1783598365.6118727,
+    "ast_hash": "6fcf91dd5a3f50f5737be9d6bc5a9a5c",
+    "semantic_hash": "6fcf91dd5a3f50f5737be9d6bc5a9a5c"
+  },
+  "terraform/modules/dns/.terraform.lock.hcl": {
+    "mtime": 1783598606.9269388,
+    "ast_hash": "c11f370f52c4bb0e77e0edf9102edd10",
+    "semantic_hash": "c11f370f52c4bb0e77e0edf9102edd10"
+  },
+  "terraform/modules/dns/main.tf": {
+    "mtime": 1783598379.5302973,
+    "ast_hash": "33ddf4515ded9f078d5ded913e1396d1",
+    "semantic_hash": "33ddf4515ded9f078d5ded913e1396d1"
+  },
+  "terraform/modules/dns/outputs.tf": {
+    "mtime": 1783522467.6528986,
+    "ast_hash": "faa58ba4698aae0ce343adb0b3256e6a",
+    "semantic_hash": "faa58ba4698aae0ce343adb0b3256e6a"
+  },
+  "terraform/modules/dns/variables.tf": {
+    "mtime": 1783598384.1994922,
+    "ast_hash": "96d5c34e488959fe37f5ab5888d6013d",
+    "semantic_hash": "96d5c34e488959fe37f5ab5888d6013d"
+  },
+  "terraform/modules/eks/eks.tf": {
+    "mtime": 1783522500.5779867,
+    "ast_hash": "f26ada653b0aea31a3b7c0ec7b5b0a80",
+    "semantic_hash": "f26ada653b0aea31a3b7c0ec7b5b0a80"
+  },
+  "terraform/modules/eks/iam.tf": {
+    "mtime": 1782830862.0082154,
+    "ast_hash": "a0766ce91fbf3637377dc68985ff54de",
+    "semantic_hash": "a0766ce91fbf3637377dc68985ff54de"
+  },
+  "terraform/modules/eks/irsa-addons.tf": {
+    "mtime": 1783522774.6296823,
+    "ast_hash": "922caa88960c82abee24a14748b2d31a",
+    "semantic_hash": "922caa88960c82abee24a14748b2d31a"
+  },
+  "terraform/modules/eks/karpenter.tf": {
+    "mtime": 1783523141.4422648,
+    "ast_hash": "a9294e8bc3f991ea7fed73ebe6a86b69",
+    "semantic_hash": "a9294e8bc3f991ea7fed73ebe6a86b69"
+  },
+  "terraform/modules/eks/outputs.tf": {
+    "mtime": 1783522831.3573868,
+    "ast_hash": "1b2123337a5fa088c1b0f6ffe86bf6de",
+    "semantic_hash": "1b2123337a5fa088c1b0f6ffe86bf6de"
+  },
+  "terraform/modules/eks/policies/aws-load-balancer-controller.json": {
+    "mtime": 1783522805.016657,
+    "ast_hash": "237b429b7761414ae2303d1493719264",
+    "semantic_hash": "237b429b7761414ae2303d1493719264"
+  },
+  "terraform/modules/eks/variables.tf": {
+    "mtime": 1782830725.5348363,
+    "ast_hash": "4eb77c20e3a8109ce2041b5dc0c60120",
+    "semantic_hash": "4eb77c20e3a8109ce2041b5dc0c60120"
+  },
+  "terraform/modules/eks/versions.tf": {
+    "mtime": 1783522485.7357216,
+    "ast_hash": "e92b0c9083f9147e7114063830e57b4c",
+    "semantic_hash": "e92b0c9083f9147e7114063830e57b4c"
+  },
+  "terraform/modules/k8s-access/.terraform.lock.hcl": {
+    "mtime": 1783598641.1168444,
+    "ast_hash": "c11f370f52c4bb0e77e0edf9102edd10",
+    "semantic_hash": "c11f370f52c4bb0e77e0edf9102edd10"
+  },
+  "terraform/modules/k8s-access/main.tf": {
+    "mtime": 1783523033.4666402,
+    "ast_hash": "affb4464da37c584651bbccfa29a656d",
+    "semantic_hash": "affb4464da37c584651bbccfa29a656d"
+  },
+  "terraform/modules/k8s-access/outputs.tf": {
+    "mtime": 1783522514.2891533,
+    "ast_hash": "e1bbaf5c245260a70bbe0b2930dcc683",
+    "semantic_hash": "e1bbaf5c245260a70bbe0b2930dcc683"
+  },
+  "terraform/modules/k8s-access/variables.tf": {
+    "mtime": 1782649691.4476318,
+    "ast_hash": "df637f603a0ad37e553e5b0f0b9e24b7",
+    "semantic_hash": "df637f603a0ad37e553e5b0f0b9e24b7"
+  },
+  "terraform/modules/network/.terraform.lock.hcl": {
+    "mtime": 1783598590.9433436,
+    "ast_hash": "c11f370f52c4bb0e77e0edf9102edd10",
+    "semantic_hash": "c11f370f52c4bb0e77e0edf9102edd10"
+  },
+  "terraform/modules/network/endpoints.tf": {
+    "mtime": 1783598439.6206067,
+    "ast_hash": "6e104592f3be0572767713fa787cf539",
+    "semantic_hash": "6e104592f3be0572767713fa787cf539"
+  },
+  "terraform/modules/network/main.tf": {
+    "mtime": 1783598420.860012,
+    "ast_hash": "4e1200f389f8b7ba7c28029f11c3969b",
+    "semantic_hash": "4e1200f389f8b7ba7c28029f11c3969b"
+  },
+  "terraform/modules/network/outputs.tf": {
+    "mtime": 1783522286.4822621,
+    "ast_hash": "a2ec6c5bc37bc377185f49f0333e261c",
+    "semantic_hash": "a2ec6c5bc37bc377185f49f0333e261c"
+  },
+  "terraform/modules/network/variables.tf": {
+    "mtime": 1783598428.2377393,
+    "ast_hash": "260d6dc8c806efffa5e7a69611546670",
+    "semantic_hash": "260d6dc8c806efffa5e7a69611546670"
+  },
+  "README.md": {
+    "mtime": 1783523023.439353,
+    "ast_hash": "ebfd524ce3e0b88e03306b9128d4cc71",
+    "semantic_hash": "ebfd524ce3e0b88e03306b9128d4cc71"
+  },
+  "atlantis.yaml": {
+    "mtime": 1783598536.3970525,
+    "ast_hash": "bf748885e67241f6fe5514fb6d462465",
+    "semantic_hash": "bf748885e67241f6fe5514fb6d462465"
+  },
+  "docs/ARCHITECTURE.md": {
+    "mtime": 1783522661.264137,
+    "ast_hash": "4ee8156d503152936a7f85338d87b3f2",
+    "semantic_hash": "4ee8156d503152936a7f85338d87b3f2"
+  },
+  "docs/FINOPS.md": {
+    "mtime": 1782421439.0424395,
+    "ast_hash": "863db33771bbbb2662beb64f66a5c0d0",
+    "semantic_hash": "863db33771bbbb2662beb64f66a5c0d0"
+  },
+  "docs/PRD.md": {
+    "mtime": 1783522663.7792833,
+    "ast_hash": "791f53026134a5cf89caf00c0f9a2f20",
+    "semantic_hash": "791f53026134a5cf89caf00c0f9a2f20"
+  },
+  "docs/SCENARIO-NOTES.md": {
+    "mtime": 1782421033.938268,
+    "ast_hash": "a752ef8555519a23e6405d315ec02f0b",
+    "semantic_hash": "a752ef8555519a23e6405d315ec02f0b"
+  },
+  "gitops/README.md": {
+    "mtime": 1783522721.759297,
+    "ast_hash": "2fb40ccd2bc318c8db5c258d6d17ee14",
+    "semantic_hash": "2fb40ccd2bc318c8db5c258d6d17ee14"
+  },
+  "gitops/apps/nonproduction/aws-load-balancer-controller.yaml": {
+    "mtime": 1783522882.051086,
+    "ast_hash": "4763fe4c9077cd9bb217759b3d6843a9",
+    "semantic_hash": "4763fe4c9077cd9bb217759b3d6843a9"
+  },
+  "gitops/apps/nonproduction/cert-manager.yaml": {
+    "mtime": 1783522882.0552897,
+    "ast_hash": "80ed553aac2c159ea5c22aae29fed104",
+    "semantic_hash": "80ed553aac2c159ea5c22aae29fed104"
+  },
+  "gitops/apps/nonproduction/external-dns.yaml": {
+    "mtime": 1783522882.0586276,
+    "ast_hash": "e01ebc432ec350ed1f0d87265e6b5942",
+    "semantic_hash": "e01ebc432ec350ed1f0d87265e6b5942"
+  },
+  "gitops/apps/nonproduction/grafana.yaml": {
+    "mtime": 1783522861.6236382,
+    "ast_hash": "5dd0e4f8b2383b5251394bf651ae4777",
+    "semantic_hash": "5dd0e4f8b2383b5251394bf651ae4777"
+  },
+  "gitops/apps/nonproduction/headlamp.yaml": {
+    "mtime": 1783598547.863829,
+    "ast_hash": "7a1204bdf357829a3d1fb40d88642259",
+    "semantic_hash": "7a1204bdf357829a3d1fb40d88642259"
+  },
+  "gitops/apps/nonproduction/karpenter-resources.yaml": {
+    "mtime": 1783522882.069462,
+    "ast_hash": "a04dd5b9d599d698198f03b79f804e40",
+    "semantic_hash": "a04dd5b9d599d698198f03b79f804e40"
+  },
+  "gitops/apps/nonproduction/karpenter.yaml": {
+    "mtime": 1783522861.616285,
+    "ast_hash": "ebf4d7e3b41e759c4ac3430ba377e0f8",
+    "semantic_hash": "ebf4d7e3b41e759c4ac3430ba377e0f8"
+  },
+  "gitops/apps/nonproduction/loki.yaml": {
+    "mtime": 1783522861.620712,
+    "ast_hash": "b5057d1fad7882725ac66d15067a275c",
+    "semantic_hash": "b5057d1fad7882725ac66d15067a275c"
+  },
+  "gitops/apps/nonproduction/metrics-server.yaml": {
+    "mtime": 1783598545.9030535,
+    "ast_hash": "511fab9ed8066f16c27cfe050376cdd9",
+    "semantic_hash": "511fab9ed8066f16c27cfe050376cdd9"
+  },
+  "gitops/apps/nonproduction/mimir.yaml": {
+    "mtime": 1783522861.6193287,
+    "ast_hash": "e3f8d3a8e0f4d4b2cfec209407d9a933",
+    "semantic_hash": "e3f8d3a8e0f4d4b2cfec209407d9a933"
+  },
+  "gitops/apps/nonproduction/otel-gateway.yaml": {
+    "mtime": 1783522861.6177928,
+    "ast_hash": "24ac3758f06aff9320cde4f8ea2dfde3",
+    "semantic_hash": "24ac3758f06aff9320cde4f8ea2dfde3"
+  },
+  "gitops/apps/nonproduction/tempo.yaml": {
+    "mtime": 1783522861.6220834,
+    "ast_hash": "af5eaa3960176bf31b235b1cdd83efbe",
+    "semantic_hash": "af5eaa3960176bf31b235b1cdd83efbe"
+  },
+  "gitops/bootstrap/nonproduction/project.yaml": {
+    "mtime": 1783522725.9579716,
+    "ast_hash": "ccc8336a6d6de584f5b31d26c3ba2a56",
+    "semantic_hash": "ccc8336a6d6de584f5b31d26c3ba2a56"
+  },
+  "gitops/bootstrap/nonproduction/root.yaml": {
+    "mtime": 1783522729.1203897,
+    "ast_hash": "300fcf13ea1b93b5669504ad1fa194bf",
+    "semantic_hash": "300fcf13ea1b93b5669504ad1fa194bf"
+  },
+  "gitops/manifests/nonproduction/karpenter/ec2nodeclass.yaml": {
+    "mtime": 1783522904.8685842,
+    "ast_hash": "3fafd46eaa9250c750be35fd14d42ed4",
+    "semantic_hash": "3fafd46eaa9250c750be35fd14d42ed4"
+  },
+  "gitops/manifests/nonproduction/karpenter/nodepool-elastic.yaml": {
+    "mtime": 1783522915.278264,
+    "ast_hash": "deb651594f80d22edfd529184b496ddc",
+    "semantic_hash": "deb651594f80d22edfd529184b496ddc"
+  },
+  "gitops/manifests/nonproduction/karpenter/nodepool-stateful.yaml": {
+    "mtime": 1783522911.2102108,
+    "ast_hash": "f8885b6ca335848750073b99679628ee",
+    "semantic_hash": "f8885b6ca335848750073b99679628ee"
+  },
+  "gitops/values/nonproduction/grafana.yaml": {
+    "mtime": 1783522975.8815982,
+    "ast_hash": "53ce12741ab972faaf46eb9c0b6e6875",
+    "semantic_hash": "53ce12741ab972faaf46eb9c0b6e6875"
+  },
+  "gitops/values/nonproduction/karpenter.yaml": {
+    "mtime": 1783522928.2112834,
+    "ast_hash": "b8740bac9a04040380e325f603f87a7d",
+    "semantic_hash": "b8740bac9a04040380e325f603f87a7d"
+  },
+  "gitops/values/nonproduction/loki.yaml": {
+    "mtime": 1783522959.1669784,
+    "ast_hash": "ec87dbba76a9218fc84ef2d4be025783",
+    "semantic_hash": "ec87dbba76a9218fc84ef2d4be025783"
+  },
+  "gitops/values/nonproduction/mimir.yaml": {
+    "mtime": 1783522945.2066936,
+    "ast_hash": "0acce8d68c6c09e4a0a5a9323b510ae7",
+    "semantic_hash": "0acce8d68c6c09e4a0a5a9323b510ae7"
+  },
+  "gitops/values/nonproduction/otel-gateway.yaml": {
+    "mtime": 1783522938.2560725,
+    "ast_hash": "b00c29e932d5994eda4e3093c3d8105b",
+    "semantic_hash": "b00c29e932d5994eda4e3093c3d8105b"
+  },
+  "gitops/values/nonproduction/tempo.yaml": {
+    "mtime": 1783522963.8427618,
+    "ast_hash": "5a28a6ab0fb161ae7f2b373ffa0c5247",
+    "semantic_hash": "5a28a6ab0fb161ae7f2b373ffa0c5247"
+  },
+  "terraform/README.md": {
+    "mtime": 1783598575.030283,
+    "ast_hash": "c25c618a7655da68e5f2b440fdceb23f",
+    "semantic_hash": "c25c618a7655da68e5f2b440fdceb23f"
+  }
+}
